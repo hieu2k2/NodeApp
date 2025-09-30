@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Weather</title>
+</head>
+<body>
+  <h2>Cyber Weather</h2>
+  <input type="text" id="cityInput" placeholder="Nhập tên thành phố..." />
+  <button onclick="searchWeather()">Tìm kiếm</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function searchWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        alert("Vui lòng nhập tên thành phố!");
+        return;
+      }
+
+      try {
+        const resp = await fetch(`http://localhost:3000/weather?city=${encodeURIComponent(city)}`);
+        const data = await resp.json();
+
+        if (data.error) {
+          document.getElementById("result").innerHTML = `<p style="color:red;">${data.error}</p>`;
+          return;
+        }
+
+        document.getElementById("result").innerHTML = `
+          <h3>${data.location}, ${data.country}</h3>
+          <p>Nhiệt độ: ${data.temperature}°C</p>
+          <p>Gió: ${data.wind_speed} km/h</p>
+          <p>Độ ẩm: ${data.humidity}%</p>
+        `;
+      } catch (err) {
+        document.getElementById("result").innerHTML = `<p style="color:red;">Lỗi kết nối server!</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
